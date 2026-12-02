@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IronSDR</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="group">
+      <label>Device <select id="device"></select></label>
+      <button id="devopen" class="control-only" title="See connected radios and set up devices">⚙ Devices</button>
+    </div>
+    <div class="group freq">
+      <input id="freq" type="text" inputmode="decimal" spellcheck="false" title="Listening frequency, MHz (Enter to tune)">
+      <span class="unit">MHz</span>
+      <label>Mode <select id="mode">
+        <option value="wfm">WFM</option><option value="nfm">NFM</option><option value="am">AM</option>
+        <option value="usb">USB</option><option value="lsb">LSB</option><option value="cw">CW</option>
+      </select></label>
+      <label>BW <select id="bw"></select></label>
+    </div>
+    <div class="group audio">
+      <button id="audio" title="Start/stop audio in this browser">▶ Audio</button>
+      <button id="cwtoggle" class="cw-only" title="Show/hide the Morse decoder">CW decode</button>
+      <label>Vol <input id="vol" type="range" min="0" max="100" value="70"></label>
+      <label title="Mute when channel power is below this level">Squelch <input id="sq" type="range" min="-120" max="-10" value="-120"></label>
+      <span id="sqval" class="small">off</span>
+      <div class="meter" title="Channel power"><div id="meterbar"></div><span id="meterval">— dBFS</span></div>
+    </div>
+    <div class="group rec control-only">
+      <button id="rec" title="Record, starting with the buffered pre-roll">● Rec</button>
+      <button id="clip" title="Save the buffered pre-roll right now">⤓ Last 30 s</button>
+      <label class="check" id="rawwrap" title="Also save the full waterfall span as raw I/Q"><input id="raw" type="checkbox"> Full span</label>
+      <span id="recerr" class="small bad"></span>
+    </div>
+    <div id="notice" class="small" hidden></div>
+    <div id="status" class="status">connecting…</div>
+    <span id="authbox" class="small authbox"></span>
+
+    <details class="more" id="recs">
+      <summary>Recordings (<span id="reccount">0</span>)</summary>
+      <div id="reclist" class="reclist"><p class="small">No recordings yet.</p></div>
+    </details>
+
+    <details class="more">
+      <summary>Radio</summary>
+      <div class="group">
+        <button id="down" title="Move the span down by half">◀ span</button>
+        <button id="up" title="Move the span up by half">span ▶</button>
+        <label><span id="gainlabel">Gain</span> <select id="gain"></select></label>
+        <label class="rtl-only">Rate <select id="rate"></select></label>
+        <label class="rtl-only">PPM <input id="ppm" type="number" step="1" min="-200" max="200"></label>
+        <label class="rtl-only">Direct <select id="ds">
+          <option value="off">off</option><option value="i">I</option><option value="q">Q (v3 HF)</option>
+        </select></label>
+        <label class="check rtl-only"><input id="bias" type="checkbox"> Bias-T</label>
+        <label>Floor <input id="dbmin" type="range" min="-140" max="-20" value="-80"></label>
+        <label>Ceiling <input id="dbmax" type="range" min="-140" max="0" value="-20"></label>
+        <button id="auto" title="Fit colours to the current signal levels">Auto colours</button>
+      </div>
+    </details>
+  </header>
+
+  <main id="display">
+    <canvas id="spectrum"></canvas>
+    <canvas id="axis"></canvas>
+    <canvas id="waterfall"></canvas>
+    <div id="passband" class="passband" hidden></div>
+    <div id="vfoline" class="vfoline" hidden></div>
+    <div id="cursor" class="cursor" hidden></div>
+    <div id="readout" class="readout" hidden></div>
+    <div id="playbar" class="playbar" hidden>
+      <span class="playdot"></span>
+      <span id="playtext"></span>
+      <button id="playstop">■ Stop</button>
+    </div>
+  </main>
+  <div id="cwbar" class="cwbar" hidden>
+    <span id="cwlamp" class="cwlamp" title="Key down"></span>
+    <div id="cwtext" class="cwtext"></div>
+    <span id="cwinfo" class="small cwinfo"></span>
+    <button id="cwclear" title="Clear decoded text">Clear</button>
+  </div>
+  <footer class="hint">Click to tune · wheel or ←/→ to step (Shift = fine) · tuning off-screen moves the waterfall with you</footer>
+
+  <script src="cw.js"></script>
+  <dialog id="devdlg" class="devdlg">
+    <div class="dlghead">
+      <h2>Devices</h2>
+      <button id="devclose" title="Close without saving">✕</button>
+    </div>
+    <div class="dlgrow">
+      <h3>Connected radios</h3>
+      <button id="devscan" title="Look for radios again">Rescan</button>
+    </div>
+    <div id="devfound" class="devfound"></div>
+    <h3>Device menu</h3>
+    <p class="small">Each entry is a device in the menu and where it starts. Tuning in the main screen doesn't change these.</p>
+    <div id="devlist"></div>
+    <div class="dlgfoot">
+      <span id="devpath" class="small"></span>
+      <span id="deverr" class="bad"></span>
+      <button id="devcancel">Cancel</button>
+      <button id="devsave" class="primary">Save &amp; apply</button>
+    </div>
+  </dialog>
+
+  <dialog id="logindlg" class="devdlg logindlg">
+    <form id="loginform">
+      <h2>Log in</h2>
+      <label>Password <input id="loginpw" type="password" autocomplete="current-password" required></label>
+      <span id="loginerr" class="bad"></span>
+      <div class="dlgfoot">
+        <button type="button" id="logincancel">Cancel</button>
+        <button class="primary">Log in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script src="devices.js"></script>
+</body>
+</html>

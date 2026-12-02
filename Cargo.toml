@@ -1,0 +1,38 @@
+[package]
+name = "ironsdr"
+version = "0.1.0"
+edition = "2021"
+description = "Web SDR receiver for RTL-SDR dongles and the QRP Labs QMX: waterfall, demodulation, audio and recording in the browser"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/codyllord/ironsdr"
+readme = "README.md"
+keywords = ["sdr", "rtl-sdr", "ham-radio", "waterfall", "radio"]
+categories = ["science", "multimedia::audio"]
+publish = false
+
+[dependencies]
+alsa = "0.12"
+anyhow = "1"
+axum = { version = "0.8", features = ["ws"] }
+bytes = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+hex = "0.4"
+hmac = "0.12"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+libc = "0.2"
+num-complex = "0.4"
+rtl-sdr-rs = "0.4.3"
+rustfft = "6"
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+toml = "0.8"
+toml_edit = "0.22"
+tower-http = { version = "0.6", features = ["fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4

@@ -1,0 +1,19 @@
+[package]
+name = "ironsdr-desktop"
+version = "0.1.0"
+edition = "2024"
+description = "Native desktop client for an IronSDR server"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/codyllord/ironsdr"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+cpal = "0.18.2"
+eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "glow", "persistence", "x11", "wayland"] }
+egui = "0.37"
+futures-util = "0.3.34"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tokio = { version = "1.54.1", features = ["rt", "macros", "sync", "time", "net"] }
+tokio-tungstenite = "0.30.0"

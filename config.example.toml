@@ -1,0 +1,85 @@
+# IronSDR config. Copy to config.toml and edit; run with `ironsdr -c config.toml`.
+# Nothing is required: without [[devices]] IronSDR uses whatever radios it finds,
+# and the Devices screen in the web UI writes the [[devices]] part for you.
+# Everything else below shows its default.
+
+# listen = "0.0.0.0:8073"
+# static_dir = "static"     # serve the web UI from disk instead of the copy built in (for editing it)
+# fft_size = 2048           # waterfall bins (power of two)
+# fps = 25                  # waterfall lines per second
+# default_device = ""       # device opened at startup; empty = the first one below
+
+[auth]
+# Without a password, anyone who can reach the port can tune, record, delete
+# recordings and change the device list. Passwords cross the network in the
+# clear unless there's a TLS proxy in front.
+# password = ""             # full control
+# view_password = ""        # optional: watch and listen only
+# anonymous = "none"        # without logging in: "none" (login page) or "view"
+# Scripts and other clients: send `Authorization: Bearer <password>`.
+
+[recording]
+# dir = "recordings"
+# preroll_secs = 30         # audio + channel I/Q kept before you press record
+# raw_preroll_secs = 10     # full-span raw I/Q (4.8 MB/s at 2.4 MS/s); 0 = off
+# max_secs = 600            # recordings stop themselves after this
+# max_disk_mb = 4000        # oldest recordings are pruned past this; 0 = never
+
+# ---------------------------------------------------------------- devices
+# Each [[devices]] entry shows up in the Device menu. Per-device settings are
+# where it starts; the UI changes them live.
+#
+#   serial         id used in the UI/API; for RTL dongles also the USB serial
+#                  to open (set a unique one with `rtl_eeprom -s myname`)
+#   index          RTL only: open the Nth dongle instead of matching serial
+#                  (handy when they all say "00000001")
+#   label          name in the Device menu
+#   center_hz      waterfall centre
+#   sample_rate    RTL: 250000, 1024000-2560000 (2400000 is the sweet spot)
+#   vfo_hz         listening frequency (default: centre)
+#   mode           wfm | nfm | am | usb | lsb | cw
+#   bandwidth_hz   default: per mode
+#   gain_db        omit for auto
+#   squelch_db     omit for open
+#   ppm, bias_tee, direct_sampling ("off" | "i" | "q"), fft_size
+
+# Any RTL-SDR, first one on the bus. Broadcast FM to start with.
+[[devices]]
+serial = "rtl"
+index = 0
+label = "RTL-SDR"
+center_hz = 100_000_000
+vfo_hz = 100_300_000
+mode = "wfm"
+sample_rate = 2_400_000
+gain_db = 30.0
+
+# RTL-SDR Blog v3 on HF via direct sampling (its HF input is the Q branch).
+# [[devices]]
+# serial = "hf"
+# label = "HF (RTL-SDR v3)"
+# center_hz = 7_150_000
+# vfo_hz = 7_200_000
+# mode = "lsb"
+# sample_rate = 2_400_000
+# direct_sampling = "q"
+
+# QRP Labs QMX/QMX+ in IQ mode: 48 kHz span over its USB sound card, tuned
+# over CAT (receive-only commands; the transmitter can't be keyed from here).
+# Selecting it puts the rig in IQ mode and saves its dial and RF gain;
+# switching away (or stopping IronSDR) puts them back.
+# [[devices]]
+# serial = "qmx"
+# kind = "qmx"
+# label = "HF (QMX)"
+# center_hz = 7_062_000    # dial = centre + 12 kHz (the rig's IF)
+# vfo_hz = 7_074_000
+# mode = "usb"
+# sample_rate = 48_000
+# fft_size = 8192          # ~6 Hz bins
+# [devices.qmx]
+# cat_port = "/dev/serial/by-id/usb-QRP_Labs_QMX_Transceiver-if00"
+# alsa_device = "hw:CARD=Transceiver,DEV=0"
+# lo_offset_hz = -12_000   # waterfall centre minus dial
+# iq_swap = false          # true if the spectrum comes out mirrored
+# pause_service = ""       # systemd unit to stop while in use (needs a sudoers rule)

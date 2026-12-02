@@ -1,0 +1,24 @@
+# Example systemd unit. Adjust User and paths, then:
+#   sudo cp ironsdr.service.example /etc/systemd/system/ironsdr.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now ironsdr
+[Unit]
+Description=IronSDR web SDR (:8073)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sdr
+Group=sdr
+# USB access to the dongles (see README: udev rule)
+SupplementaryGroups=plugdev audio dialout
+WorkingDirectory=/opt/ironsdr
+ExecStart=/opt/ironsdr/ironsdr -c config.toml
+# QMX only: lets a crashed run hand the rig back on the next start.
+RuntimeDirectory=ironsdr
+RuntimeDirectoryPreserve=yes
+Restart=always
+RestartSec=5
+Nice=5
+
+[Install]
+WantedBy=multi-user.target
